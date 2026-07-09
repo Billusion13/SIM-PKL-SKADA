@@ -1,0 +1,73 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Monitoring Guru</h2>
+            <p class="text-sm text-slate-500 mt-1">Pantau kinerja guru pembimbing dan aktivitas monitoring yang sedang berjalan.</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <p class="text-sm font-semibold text-slate-500">Total Guru</p>
+            <h3 class="mt-2 text-3xl font-black text-slate-800">8</h3>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <p class="text-sm font-semibold text-slate-500">Siswa Dibimbing</p>
+            <h3 class="mt-2 text-3xl font-black text-slate-800">120</h3>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <p class="text-sm font-semibold text-slate-500">Monitoring Aktif</p>
+            <h3 class="mt-2 text-3xl font-black text-amber-500">12</h3>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50 flex justify-between items-center">
+            <h3 class="font-bold text-slate-800">Daftar Guru Pembimbing</h3>
+            <div class="relative">
+                <input type="text" id="search-guru" placeholder="Cari guru..." class="pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-primary" onkeyup="searchGuruTable()">
+                <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            </div>
+        </div>
+        <div id="guru-table-container">
+            <!-- Table will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+function loadGuruData() {
+    // TODO: Implementasi fetch data dari Google Spreadsheet
+    const sampleData = [
+        { guru_id: 'GURU-001', nip: '12345678', nama: 'Bpk. Hendra, S.Kom', kuota: '15', siswa: '15', monitoring: '3' },
+        { guru_id: 'GURU-002', nip: '12345679', nama: 'Ibu. Rina, S.T.', kuota: '12', siswa: '12', monitoring: '2' },
+        { guru_id: 'GURU-003', nip: '12345680', nama: 'Bpk. Agus, S.T.', kuota: '10', siswa: '10', monitoring: '1' }
+    ];
+    
+    const columns = [
+        { label: 'NIP', field: 'nip' },
+        { label: 'Nama', field: 'nama' },
+        { label: 'Kuota', field: 'kuota' },
+        { label: 'Siswa Dibimbing', field: 'siswa' },
+        { label: 'Monitoring Aktif', field: 'monitoring' }
+    ];
+    
+    document.getElementById('guru-table-container').innerHTML = generateTable({
+        columns: columns,
+        data: sampleData,
+        onEdit: 'viewGuruDetail',
+        showActions: true
+    });
+}
+
+function viewGuruDetail(index) {
+    showNotification('info', 'Detail Guru', 'Fitur detail guru akan segera tersedia.');
+}
+
+function searchGuruTable() {
+    // TODO: Implementasi pencarian
+}
+
+// Load data on page load
+loadGuruData();
+</script>

@@ -1,0 +1,59 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Daftar Siswa Bimbingan</h2>
+            <p class="text-sm text-slate-500 mt-1">Lihat daftar siswa bimbingan beserta status kegiatan dan penempatan saat ini.</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50 flex justify-between items-center">
+            <h3 class="font-bold text-slate-800">Daftar Siswa</h3>
+            <div class="relative">
+                <input type="text" id="search-siswa-guru" placeholder="Cari siswa..." class="pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-primary" onkeyup="searchSiswaGuruTable()">
+                <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            </div>
+        </div>
+        <div id="siswa-guru-table-container">
+            <!-- Table will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+function loadSiswaGuruData() {
+    // TODO: Implementasi fetch data dari Google Spreadsheet
+    const sampleData = [
+        { siswa_id: 'SIS-001', nis: '12345', nama: 'Ahmad Budi', jurusan: 'RPL', kelas: 'XI', dudi: 'PT. Telkom Akses', status: 'Aktif' },
+        { siswa_id: 'SIS-002', nis: '12346', nama: 'Siti Aminah', jurusan: 'TKJ', kelas: 'X', dudi: 'PT. Lintasarta', status: 'Aktif' },
+        { siswa_id: 'SIS-003', nis: '12347', nama: 'Rudi Hartono', jurusan: 'RPL', kelas: 'XI', dudi: 'PT. Indosat', status: 'Selesai' }
+    ];
+    
+    const columns = [
+        { label: 'NIS', field: 'nis' },
+        { label: 'Nama', field: 'nama' },
+        { label: 'Jurusan', field: 'jurusan' },
+        { label: 'Kelas', field: 'kelas' },
+        { label: 'Lokasi DUDI', field: 'dudi' },
+        { label: 'Status', field: 'status' }
+    ];
+    
+    document.getElementById('siswa-guru-table-container').innerHTML = generateTable({
+        columns: columns,
+        data: sampleData,
+        onEdit: 'viewSiswaDetail',
+        showActions: true
+    });
+}
+
+function viewSiswaDetail(index) {
+    showNotification('info', 'Detail Siswa', 'Fitur detail siswa akan segera tersedia.');
+}
+
+function searchSiswaGuruTable() {
+    // TODO: Implementasi pencarian
+}
+
+// Load data on page load
+loadSiswaGuruData();
+</script>

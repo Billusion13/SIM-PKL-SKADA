@@ -1,0 +1,70 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Rekap Kehadiran</h2>
+            <p class="text-sm text-slate-500 mt-1">Pantau rekap kehadiran siswa untuk memastikan aktivitas harian berjalan sesuai jadwal.</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <p class="text-sm font-semibold text-slate-500">Hadir Hari Ini</p>
+            <h3 class="mt-2 text-3xl font-black text-emerald-600">12</h3>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <p class="text-sm font-semibold text-slate-500">Terlambat</p>
+            <h3 class="mt-2 text-3xl font-black text-amber-500">2</h3>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <p class="text-sm font-semibold text-slate-500">Tidak Hadir</p>
+            <h3 class="mt-2 text-3xl font-black text-danger">1</h3>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50 flex justify-between items-center">
+            <h3 class="font-bold text-slate-800">Rekap Kehadiran Siswa</h3>
+            <div class="flex gap-2">
+                <input type="date" id="filter-tanggal" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-primary">
+                <button onclick="filterKehadiran()" class="px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-semibold"><i class="fa-solid fa-filter mr-1"></i> Filter</button>
+            </div>
+        </div>
+        <div id="kehadiran-table-container">
+            <!-- Table will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+function loadKehadiranData() {
+    // TODO: Implementasi fetch data dari Google Spreadsheet
+    const sampleData = [
+        { absen_id: 'ABS-001', nama_siswa: 'Ahmad Budi', tanggal: '2026-07-01', masuk: '07:45:00', pulang: '16:30:00', status: 'Hadir', validasi: 'Sudah' },
+        { absen_id: 'ABS-002', nama_siswa: 'Siti Aminah', tanggal: '2026-07-01', masuk: '08:15:00', pulang: '16:45:00', status: 'Terlambat', validasi: 'Sudah' },
+        { absen_id: 'ABS-003', nama_siswa: 'Rudi Hartono', tanggal: '2026-07-01', masuk: '-', pulang: '-', status: 'Tidak Hadir', validasi: 'Belum' }
+    ];
+    
+    const columns = [
+        { label: 'Nama Siswa', field: 'nama_siswa' },
+        { label: 'Tanggal', field: 'tanggal' },
+        { label: 'Waktu Masuk', field: 'masuk' },
+        { label: 'Waktu Pulang', field: 'pulang' },
+        { label: 'Status', field: 'status' },
+        { label: 'Validasi', field: 'validasi' }
+    ];
+    
+    document.getElementById('kehadiran-table-container').innerHTML = generateTable({
+        columns: columns,
+        data: sampleData,
+        showActions: false
+    });
+}
+
+function filterKehadiran() {
+    // TODO: Implementasi filter
+    showNotification('info', 'Filter', 'Fitur filter akan segera tersedia.');
+}
+
+// Load data on page load
+loadKehadiranData();
+</script>

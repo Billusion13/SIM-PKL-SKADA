@@ -1,0 +1,75 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Pengajuan Lokasi</h2>
+            <p class="text-sm text-slate-500 mt-1">Ajukan preferensi lokasi magang dan ikuti status proses penempatan secara real time.</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50">
+            <h3 class="font-bold text-slate-800">Form Pengajuan Lokasi Magang</h3>
+        </div>
+        <form id="pengajuan-form" class="p-6 space-y-4">
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Nama Siswa</label>
+                <input type="text" id="pengajuan-nama" name="nama" readonly class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-slate-50" value="Ahmad Budi">
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">NIS</label>
+                <input type="text" id="pengajuan-nis" name="nis" readonly class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-slate-50" value="12345">
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Pilih Lokasi DUDI <span class="text-danger">*</span></label>
+                <select id="pengajuan-dudi" name="dudi_id" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                    <option value="">-- Pilih Lokasi DUDI --</option>
+                    <option value="DUDI-001">PT. Telkom Akses - Surakarta</option>
+                    <option value="DUDI-002">PT. Lintasarta - Jakarta</option>
+                    <option value="DUDI-003">PT. Indosat - Bandung</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Mulai <span class="text-danger">*</span></label>
+                    <input type="date" id="pengajuan-tanggal_mulai" name="tanggal_mulai" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Selesai <span class="text-danger">*</span></label>
+                    <input type="date" id="pengajuan-tanggal_selesai" name="tanggal_selesai" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Guru Pembimbing</label>
+                <select id="pengajuan-guru" name="guru_id" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                    <option value="">-- Pilih Guru Pembimbing --</option>
+                    <option value="GURU-001">Bpk. Hendra, S.Kom</option>
+                    <option value="GURU-002">Ibu. Rina, S.T.</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Catatan Tambahan</label>
+                <textarea id="pengajuan-catatan" name="catatan" rows="3" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 resize-none" placeholder="Tuliskan catatan atau keterangan tambahan..."></textarea>
+            </div>
+            <div class="flex gap-3 pt-4 border-t border-slate-200 mt-6">
+                <button type="submit" class="px-6 py-2.5 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition shadow-md"><i class="fa-solid fa-paper-plane mr-2"></i> Kirim Pengajuan</button>
+                <button type="button" onclick="resetPengajuanForm()" class="px-6 py-2.5 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-200 transition"><i class="fa-solid fa-times mr-2"></i> Batal</button>
+                <button type="button" onclick="handleBack()" class="px-6 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-50 transition"><i class="fa-solid fa-arrow-left mr-2"></i> Kembali</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function resetPengajuanForm() {
+    document.getElementById('pengajuan-form').reset();
+}
+
+document.getElementById('pengajuan-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (validateForm('pengajuan-form')) {
+        const formData = getFormData('pengajuan-form');
+        showNotification('success', 'Berhasil', 'Pengajuan lokasi magang berhasil dikirim. Menunggu persetujuan Kajur.');
+        resetPengajuanForm();
+    }
+});
+</script>

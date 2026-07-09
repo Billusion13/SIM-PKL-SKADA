@@ -1,0 +1,98 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Cetak Sertifikat</h2>
+            <p class="text-sm text-slate-500 mt-1">Ambil sertifikat magang setelah seluruh tahapan prakerin selesai.</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50">
+            <h3 class="font-bold text-slate-800">Status Kelengkapan Sertifikat</h3>
+        </div>
+        <div class="p-6">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 border border-slate-200 rounded-xl">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600"><i class="fa-solid fa-check-circle text-xl"></i></div>
+                        <div>
+                            <p class="font-bold text-slate-800">Data Pribadi Lengkap</p>
+                            <p class="text-xs text-slate-500">Data diri siswa sudah lengkap</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full text-xs font-bold">Lengkap</span>
+                </div>
+                <div class="flex items-center justify-between p-4 border border-slate-200 rounded-xl">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600"><i class="fa-solid fa-check-circle text-xl"></i></div>
+                        <div>
+                            <p class="font-bold text-slate-800">Penempatan Disetujui</p>
+                            <p class="text-xs text-slate-500">Status penempatan: Disetujui</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full text-xs font-bold">Lengkap</span>
+                </div>
+                <div class="flex items-center justify-between p-4 border border-slate-200 rounded-xl">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600"><i class="fa-solid fa-check-circle text-xl"></i></div>
+                        <div>
+                            <p class="font-bold text-slate-800">Absensi Minimi 80%</p>
+                            <p class="text-xs text-slate-500">Absensi hari ini: 95%</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-full text-xs font-bold">Lengkap</span>
+                </div>
+                <div class="flex items-center justify-between p-4 border border-slate-200 rounded-xl">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-500"><i class="fa-solid fa-clock text-xl"></i></div>
+                        <div>
+                            <p class="font-bold text-slate-800">Jurnal Tervalidasi</p>
+                            <p class="text-xs text-slate-500">Menunggu validasi guru & industri</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-amber-50 text-amber-600 border border-amber-200 rounded-full text-xs font-bold">Menunggu</span>
+                </div>
+                <div class="flex items-center justify-between p-4 border border-slate-200 rounded-xl">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-red-50 flex items-center justify-center text-danger"><i class="fa-solid fa-times-circle text-xl"></i></div>
+                        <div>
+                            <p class="font-bold text-slate-800">Nilai Industri Masuk</p>
+                            <p class="text-xs text-slate-500">Belum ada nilai dari industri</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-red-50 text-danger border border-red-100 rounded-full text-xs font-bold">Belum</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50">
+            <h3 class="font-bold text-slate-800">Sertifikat Magang</h3>
+        </div>
+        <div class="p-6 text-center">
+            <div class="w-32 h-32 rounded-full bg-gradient-to-tr from-primary to-blue-400 flex items-center justify-center text-white text-5xl mx-auto mb-4 shadow-lg">
+                <i class="fa-solid fa-certificate"></i>
+            </div>
+            <h4 class="text-lg font-bold text-slate-800 mb-2">Sertifikat Prakerin 2026</h4>
+            <p class="text-sm text-slate-500 mb-4">Nama: Ahmad Budi | NIS: 12345 | Jurusan: RPL</p>
+            <div class="flex justify-center gap-3">
+                <button onclick="downloadSertifikat()" class="px-6 py-2.5 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition shadow-md"><i class="fa-solid fa-download mr-2"></i> Unduh Sertifikat</button>
+                <button onclick="printSertifikat()" class="px-6 py-2.5 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-200 transition"><i class="fa-solid fa-print mr-2"></i> Cetak</button>
+            </div>
+            <p class="text-xs text-slate-400 mt-4">Catatan: Sertifikat dapat diunduh jika semua kelengkapan sudah terpenuhi.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadSertifikat() {
+    // TODO: Implementasi download sertifikat
+    showNotification('info', 'Download', 'Sertifikat sedang diproses. Pastikan semua kelengkapan sudah terpenuhi.');
+}
+
+function printSertifikat() {
+    // TODO: Implementasi cetak sertifikat
+    showNotification('info', 'Cetak', 'Fitur cetak sertifikat akan segera tersedia.');
+}
+</script>

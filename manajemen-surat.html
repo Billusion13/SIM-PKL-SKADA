@@ -1,0 +1,157 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Manajemen Surat</h2>
+            <p class="text-sm text-slate-500 mt-1">Kelola surat pengantar, persetujuan, dan dokumen administrasi prakerin.</p>
+        </div>
+        <button onclick="showSuratForm()" class="px-4 py-2.5 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition shadow-md"><i class="fa-solid fa-plus mr-2"></i> Buat Surat</button>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50 flex justify-between items-center">
+            <h3 class="font-bold text-slate-800">Daftar Surat</h3>
+            <div class="relative">
+                <input type="text" id="search-surat" placeholder="Cari surat..." class="pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-primary" onkeyup="searchSuratTable()">
+                <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            </div>
+        </div>
+        <div id="surat-table-container">
+            <!-- Table will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<!-- Form Modal Template -->
+<div id="surat-form-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b flex justify-between items-center">
+            <h3 class="text-lg font-bold text-slate-800" id="surat-form-title">Buat Surat Baru</h3>
+            <button onclick="closeSuratForm()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-times text-xl"></i></button>
+        </div>
+        <form id="surat-form" class="p-6 space-y-4">
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Jenis Surat <span class="text-danger">*</span></label>
+                <select id="surat-jenis" name="jenis" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                    <option value="">-- Pilih Jenis Surat --</option>
+                    <option value="pengantar">Surat Pengantar</option>
+                    <option value="persetujuan">Surat Persetujuan</option>
+                    <option value="keterangan">Surat Keterangan</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Nama Siswa <span class="text-danger">*</span></label>
+                <select id="surat-siswa" name="siswa_id" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                    <option value="">-- Pilih Siswa --</option>
+                    <option value="SIS-001">Ahmad Budi - RPL</option>
+                    <option value="SIS-002">Siti Aminah - TKJ</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Periode Magang <span class="text-danger">*</span></label>
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="date" id="surat-mulai" name="tanggal_mulai" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                    <input type="date" id="surat-selesai" name="tanggal_selesai" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Keterangan Tambahan</label>
+                <textarea id="surat-keterangan" name="keterangan" rows="3" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 resize-none" placeholder="Tuliskan keterangan tambahan..."></textarea>
+            </div>
+            <input type="hidden" id="surat-id" name="surat_id">
+            <div class="flex gap-3 pt-4 border-t border-slate-200 mt-6">
+                <button type="submit" class="px-6 py-2.5 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition shadow-md"><i class="fa-solid fa-save mr-2"></i> Simpan</button>
+                <button type="button" onclick="closeSuratForm()" class="px-6 py-2.5 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-200 transition"><i class="fa-solid fa-times mr-2"></i> Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function showSuratForm(data = null) {
+    const modal = document.getElementById('surat-form-modal');
+    const form = document.getElementById('surat-form');
+    const title = document.getElementById('surat-form-title');
+    
+    if (data) {
+        title.innerText = 'Ubah Surat';
+        document.getElementById('surat-id').value = data.surat_id || '';
+        document.getElementById('surat-jenis').value = data.jenis || '';
+        document.getElementById('surat-siswa').value = data.siswa_id || '';
+        document.getElementById('surat-mulai').value = data.tanggal_mulai || '';
+        document.getElementById('surat-selesai').value = data.tanggal_selesai || '';
+        document.getElementById('surat-keterangan').value = data.keterangan || '';
+    } else {
+        title.innerText = 'Buat Surat Baru';
+        form.reset();
+        document.getElementById('surat-id').value = '';
+    }
+    
+    modal.classList.remove('hidden');
+}
+
+function closeSuratForm() {
+    document.getElementById('surat-form-modal').classList.add('hidden');
+}
+
+function loadSuratData() {
+    // TODO: Implementasi fetch data dari Google Spreadsheet
+    const sampleData = [
+        { surat_id: 'SRT-001', jenis: 'Surat Pengantar', nama_siswa: 'Ahmad Budi', tanggal: '2026-01-01', status: 'Selesai' },
+        { surat_id: 'SRT-002', jenis: 'Surat Persetujuan', nama_siswa: 'Siti Aminah', tanggal: '2026-01-02', status: 'Menunggu' }
+    ];
+    
+    const columns = [
+        { label: 'Jenis Surat', field: 'jenis' },
+        { label: 'Nama Siswa', field: 'nama_siswa' },
+        { label: 'Tanggal', field: 'tanggal' },
+        { label: 'Status', field: 'status' }
+    ];
+    
+    document.getElementById('surat-table-container').innerHTML = generateTable({
+        columns: columns,
+        data: sampleData,
+        onEdit: 'editSurat',
+        onDelete: 'deleteSurat',
+        showActions: true
+    });
+}
+
+function editSurat(index) {
+    // TODO: Implementasi edit data
+    showNotification('info', 'Edit Surat', 'Fitur edit akan segera tersedia.');
+}
+
+function deleteSurat(index) {
+    Swal.fire({
+        title: 'Hapus Surat?',
+        text: 'Surat yang dihapus tidak dapat dikembalikan!',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Ya, Hapus!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            showNotification('success', 'Berhasil', 'Surat berhasil dihapus.');
+            loadSuratData();
+        }
+    });
+}
+
+function searchSuratTable() {
+    // TODO: Implementasi pencarian
+}
+
+document.getElementById('surat-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (validateForm('surat-form')) {
+        const formData = getFormData('surat-form');
+        showNotification('success', 'Berhasil', 'Surat berhasil disimpan.');
+        closeSuratForm();
+        loadSuratData();
+    }
+});
+
+// Load data on page load
+loadSuratData();
+</script>

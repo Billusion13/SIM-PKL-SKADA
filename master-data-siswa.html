@@ -1,0 +1,706 @@
+<div class="fade-in space-y-6">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+            <nav class="text-sm text-slate-500 mb-2">Dashboard &gt; Master Data &gt; <span class="font-semibold text-slate-700">Siswa</span></nav>
+            <h2 class="text-2xl font-bold text-slate-800">Master Data Siswa</h2>
+            <p class="text-sm text-slate-500 mt-1">Kelola data siswa — daftar, tambah, ubah, hapus, dan impor/ekspor.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="showSiswaForm()" class="px-4 py-2.5 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition shadow-md"><i class="fa-solid fa-plus mr-2"></i>Tambah Data</button>
+            <button type="button" onclick="triggerImportFile()" class="px-4 py-2.5 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-200 transition shadow-sm"><i class="fa-solid fa-file-import mr-2"></i>Import Excel</button>
+            <button type="button" onclick="exportSiswaData()" class="px-4 py-2.5 bg-emerald-600 text-white rounded-lg font-semibold text-sm hover:bg-emerald-700 transition shadow-sm"><i class="fa-solid fa-file-arrow-down mr-2"></i>Export Excel</button>
+            <button type="button" onclick="exportSiswaPDF()" class="px-4 py-2.5 bg-indigo-600 text-white rounded-lg font-semibold text-sm hover:bg-indigo-700 transition shadow-sm"><i class="fa-solid fa-file-pdf mr-2"></i>Export PDF</button>
+            <button type="button" onclick="loadSiswaData()" class="px-4 py-2.5 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-200 transition shadow-sm"><i class="fa-solid fa-arrows-rotate mr-2"></i>Refresh</button>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <h3 class="font-bold text-slate-800">Daftar Siswa</h3>
+                <div class="flex items-center gap-3 w-full md:w-2/3">
+                    <div class="relative w-full">
+                        <input type="text" id="search-siswa" placeholder="Cari Nama atau NIS..." class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-primary" onkeyup="applyFilters()">
+                        <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    </div>
+                    <select id="filter-jurusan" onchange="applyFilters()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        <option value="">Semua Jurusan</option>
+                    </select>
+                    <select id="filter-kelas" onchange="applyFilters()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        <option value="">Semua Kelas</option>
+                        <option value="X">X</option>
+                        <option value="XI">XI</option>
+                        <option value="XII">XII</option>
+                    </select>
+                    <select id="filter-status" onchange="applyFilters()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                        <option value="">Semua Status</option>
+                        <option value="Aktif">Aktif</option>
+                        <option value="Tidak Aktif">Tidak Aktif</option>
+                        <option value="Selesai">Selesai</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div id="siswa-table-container"></div>
+    </div>
+</div>
+
+<input type="file" id="siswa-import-file" accept=".xlsx,.xls,.csv" class="hidden">
+
+<div id="siswa-form-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-3xl bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b flex justify-between items-center">
+            <h3 class="text-lg font-bold text-slate-800" id="siswa-form-title">Tambah Siswa Baru</h3>
+            <button type="button" onclick="closeSiswaForm()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-times text-xl"></i></button>
+        </div>
+        <form id="siswa-form" class="p-6 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">NIS <span class="text-danger">*</span></label>
+                    <input type="text" id="siswa-nis" name="nis" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10" placeholder="Masukkan NIS">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Nama Lengkap <span class="text-danger">*</span></label>
+                    <input type="text" id="siswa-nama" name="nama" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10" placeholder="Masukkan nama lengkap">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Jurusan <span class="text-danger">*</span></label>
+                    <select id="siswa-jurusan" name="jurusan" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                        <option value="">-- Pilih Jurusan --</option>
+                        <option value="TKJ">Teknik Komputer & Jaringan</option>
+                        <option value="RPL">Rekayasa Perangkat Lunak</option>
+                        <option value="Multimedia">Multimedia</option>
+                        <option value="Akuntansi">Akuntansi</option>
+                        <option value="Pemasaran">Pemasaran</option>
+                        <option value="Perhotelan">Perhotelan</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Kelas <span class="text-danger">*</span></label>
+                    <select id="siswa-kelas" name="kelas" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                        <option value="">-- Pilih Kelas --</option>
+                        <option value="X">X</option>
+                        <option value="XI">XI</option>
+                        <option value="XII">XII</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">NISN</label>
+                    <input type="text" id="siswa-nisn" name="nisn" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary" placeholder="NISN">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Jenis Kelamin</label>
+                    <select id="siswa-jenis_kelamin" name="jenis_kelamin" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary">
+                        <option value="">-- Pilih --</option>
+                        <option value="L">Laki-laki</option>
+                        <option value="P">Perempuan</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Tempat Lahir</label>
+                    <input type="text" id="siswa-tempat_lahir" name="tempat_lahir" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary" placeholder="Kota kelahiran">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Tanggal Lahir</label>
+                    <input type="date" id="siswa-tanggal_lahir" name="tanggal_lahir" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-primary">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Alamat</label>
+                <textarea id="siswa-alamat" name="alamat" rows="2" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary" placeholder="Alamat lengkap"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Email</label>
+                    <input type="email" id="siswa-email" name="email" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary" placeholder="email@example.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Tahun Ajaran</label>
+                    <input type="text" id="siswa-tahun_ajaran" name="tahun_ajaran" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary" placeholder="2025/2026">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Status</label>
+                    <select id="siswa-status" name="status" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary">
+                        <option value="">-- Pilih Status --</option>
+                        <option value="Aktif">Aktif</option>
+                        <option value="Tidak Aktif">Tidak Aktif</option>
+                        <option value="Selesai">Selesai</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">Foto (URL)</label>
+                    <input type="url" id="siswa-foto" name="foto" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary" placeholder="https://example.com/foto.jpg">
+                </div>
+            </div>
+
+            <div>
+                <h4 class="font-semibold text-slate-800 mb-2">Dokumen (opsional)</h4>
+                <input type="file" id="siswa-dokumen" name="dokumen" accept="application/pdf,image/*" class="text-sm">
+            </div>
+            <input type="hidden" id="siswa-id" name="siswa_id">
+            <input type="hidden" id="siswa-user_id" name="user_id">
+            <div class="flex flex-wrap gap-3 pt-4 border-t border-slate-200 mt-6">
+                <button type="submit" class="px-6 py-2.5 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition shadow-md"><i class="fa-solid fa-save mr-2"></i> Simpan</button>
+                <button type="button" onclick="closeSiswaForm()" class="px-6 py-2.5 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-200 transition"><i class="fa-solid fa-times mr-2"></i> Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="siswa-import-preview-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b flex justify-between items-center">
+            <div>
+                <h3 class="text-lg font-bold text-slate-800">Preview Impor Siswa</h3>
+                <p class="text-sm text-slate-500">Periksa data sebelum menyimpan ke Master Data Siswa.</p>
+            </div>
+            <button type="button" onclick="closeImportPreview()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-times text-xl"></i></button>
+        </div>
+        <div class="p-6 space-y-4">
+            <div id="siswa-import-preview-messages"></div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm text-slate-700 border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-600">
+                            <th class="px-4 py-3 border border-slate-200">Baris</th>
+                            <th class="px-4 py-3 border border-slate-200">NIS</th>
+                            <th class="px-4 py-3 border border-slate-200">Nama</th>
+                            <th class="px-4 py-3 border border-slate-200">Jurusan</th>
+                            <th class="px-4 py-3 border border-slate-200">Kelas</th>
+                            <th class="px-4 py-3 border border-slate-200">No. HP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="siswa-import-preview-body"></tbody>
+                </table>
+            </div>
+            <div class="flex flex-wrap gap-3 pt-4 border-t border-slate-200">
+                <button type="button" onclick="saveImportedSiswa()" class="px-6 py-2.5 bg-emerald-600 text-white rounded-lg font-semibold text-sm hover:bg-emerald-700 transition shadow-md"><i class="fa-solid fa-check mr-2"></i>Simpan Semua</button>
+                <button type="button" onclick="closeImportPreview()" class="px-6 py-2.5 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-200 transition"><i class="fa-solid fa-times mr-2"></i>Batal</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+    let siswaRows = [];
+    let filteredRows = [];
+    let importPreviewRows = [];
+    let currentPage = 1;
+    const pageSize = 10;
+    let sortField = null;
+    let sortDir = 1; // 1 asc, -1 desc
+
+    function getSiswaTableColumns() {
+        return [
+            { label: 'No', field: null },
+            { label: 'Foto', field: 'foto' },
+            { label: 'NIS', field: 'nis' },
+            { label: 'Nama', field: 'nama' },
+            { label: 'Kelas', field: 'kelas' },
+            { label: 'Jurusan', field: 'jurusan' },
+            { label: 'Status', field: 'status' },
+            { label: 'Aksi', field: null }
+        ];
+    }
+
+    function loadSiswaData() {
+        document.getElementById('siswa-table-container').innerHTML = '<div class="p-6 text-slate-500">Memuat data siswa...</div>';
+        MockDataService.getAll('Siswa')
+            .then((resp) => {
+                siswaRows = resp.data?.rows || [];
+                filteredRows = siswaRows.slice();
+                renderSiswaTable(filteredRows);
+                populateFilters();
+            })
+            .catch((err) => {
+                document.getElementById('siswa-table-container').innerHTML = '<div class="p-6 text-red-600">Gagal memuat data siswa: ' + (err.message || err) + '</div>';
+            });
+    }
+
+    function renderSiswaTable(rows) {
+        const container = document.getElementById('siswa-table-container');
+        if (!container) return;
+        if (!rows.length) {
+            container.innerHTML = '<div class="p-6 text-slate-500">Tidak ada data siswa.</div>';
+            return;
+        }
+        // sorting
+        if (sortField) {
+            rows = rows.slice().sort((a,b) => {
+                const va = String(a[sortField] || '').toLowerCase();
+                const vb = String(b[sortField] || '').toLowerCase();
+                if (va < vb) return -1 * sortDir;
+                if (va > vb) return 1 * sortDir;
+                return 0;
+            });
+        }
+
+        // pagination
+        const total = rows.length;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage -1) * pageSize;
+        const pageRows = rows.slice(start, start + pageSize);
+
+        const html = [`<div class="overflow-x-auto"><table class="min-w-full text-left text-sm text-slate-700 border-collapse"><thead><tr class="bg-slate-100 text-slate-600"><th data-sort="_no" class="px-4 py-3 border border-slate-200 sticky top-0">No</th><th class="px-4 py-3 border border-slate-200 sticky top-0">Foto</th><th data-sort="nis" class="px-4 py-3 border border-slate-200 sticky top-0 cursor-pointer">NIS</th><th data-sort="nama" class="px-4 py-3 border border-slate-200 sticky top-0 cursor-pointer">Nama</th><th data-sort="kelas" class="px-4 py-3 border border-slate-200 sticky top-0 cursor-pointer">Kelas</th><th data-sort="jurusan" class="px-4 py-3 border border-slate-200 sticky top-0 cursor-pointer">Jurusan</th><th data-sort="status" class="px-4 py-3 border border-slate-200 sticky top-0 cursor-pointer">Status</th><th class="px-4 py-3 border border-slate-200 sticky top-0">Aksi</th></tr></thead><tbody>`];
+
+        pageRows.forEach((row, idx) => {
+            html.push(`<tr class="border-b border-slate-200 hover:bg-slate-50 transition-colors">`);
+            html.push(`<td class="px-4 py-3 border border-slate-200">${start + idx + 1}</td>`);
+            const fotoUrl = row.foto || '';
+            const initials = (String(row.nama || '').split(' ').map(p=>p[0]).join('').slice(0,2) || 'NA');
+            html.push(`<td class="px-4 py-3 border border-slate-200"><div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden">${fotoUrl ? `<img src="${escapeHtml(fotoUrl)}" alt="" class="w-full h-full object-cover">` : `<span class="text-sm text-slate-600 font-semibold">${escapeHtml(initials)}</span>`}</div></td>`);
+            html.push(`<td class="px-4 py-3 border border-slate-200">${escapeHtml(row.nis || '-')}</td>`);
+            html.push(`<td class="px-4 py-3 border border-slate-200">${escapeHtml(row.nama || '-')}</td>`);
+            html.push(`<td class="px-4 py-3 border border-slate-200">${escapeHtml(row.kelas || '-')}</td>`);
+            html.push(`<td class="px-4 py-3 border border-slate-200">${escapeHtml(row.jurusan || '-')}</td>`);
+            html.push(`<td class="px-4 py-3 border border-slate-200">${escapeHtml(row.status || '-')}</td>`);
+            html.push(`<td class="px-4 py-3 border border-slate-200 text-right"><button type="button" data-id="${escapeHtml(row.siswa_id || '')}" class="px-3 py-1 rounded bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 transition mr-2 view-siswa">Detail</button><button type="button" data-id="${escapeHtml(row.siswa_id || '')}" class="px-3 py-1 rounded bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100 transition mr-2 edit-siswa">Edit</button><button type="button" data-id="${escapeHtml(row.siswa_id || '')}" class="px-3 py-1 rounded bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition delete-siswa">Hapus</button></td>`);
+            html.push('</tr>');
+        });
+
+        html.push('</tbody></table></div>');
+        // pagination controls
+        html.push(`<div class="px-4 py-3 flex items-center justify-between text-sm text-slate-600"><div>Halaman ${currentPage} dari ${totalPages}</div><div class="flex items-center gap-2"><button onclick="changePage(1)" class="px-3 py-1 bg-slate-100 rounded">&lt;&lt;</button><button onclick="changePage(${Math.max(1,currentPage-1)})" class="px-3 py-1 bg-slate-100 rounded">&lt;</button><button onclick="changePage(${Math.min(totalPages,currentPage+1)})" class="px-3 py-1 bg-slate-100 rounded">&gt;</button><button onclick="changePage(${totalPages})" class="px-3 py-1 bg-slate-100 rounded">&gt;&gt;</button></div></div>`);
+        container.innerHTML = html.join('');
+        attachTableActions();
+    }
+
+    function changePage(p) {
+        currentPage = Math.max(1, Math.min(p, Math.ceil((filteredRows.length||siswaRows.length)/pageSize)));
+        renderSiswaTable(filteredRows.length ? filteredRows : siswaRows);
+    }
+
+    function attachTableActions() {
+        document.querySelectorAll('.view-siswa').forEach((btn) => {
+            btn.addEventListener('click', () => viewSiswaDetailById(btn.getAttribute('data-id')));
+        });
+        document.querySelectorAll('.edit-siswa').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-id');
+                const row = siswaRows.find((item) => String(item.siswa_id) === String(id));
+                if (row) showSiswaForm(row);
+            });
+        });
+        document.querySelectorAll('.delete-siswa').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-id');
+                const row = siswaRows.find((item) => String(item.siswa_id) === String(id));
+                if (!row) return;
+                Swal.fire({
+                    title: 'Hapus siswa?',
+                    text: `Hapus data siswa ${row.nama || ''} (${row.nis || ''})?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Ya, hapus'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        MockDataService.delete('Siswa', row.siswa_id)
+                            .then((resp) => {
+                                if (resp && resp.status === 'success') {
+                                    showNotification('success', 'Berhasil', 'Data siswa berhasil dihapus.');
+                                    loadSiswaData();
+                                } else {
+                                    showNotification('error', 'Gagal', resp.message || 'Tidak dapat menghapus data.');
+                                }
+                            })
+                            .catch((err) => showNotification('error', 'Error', err.message || err));
+                    }
+                });
+            });
+        });
+        // update filters after actions
+        populateFilters();
+        // sortable headers
+        document.querySelectorAll('th[data-sort]').forEach((th) => {
+            th.style.userSelect = 'none';
+            th.addEventListener('click', () => {
+                const f = th.getAttribute('data-sort');
+                if (!f || f === '_no') return;
+                if (sortField === f) sortDir = -sortDir; else { sortField = f; sortDir = 1; }
+                renderSiswaTable(filteredRows.length ? filteredRows : siswaRows);
+            });
+        });
+    }
+
+    function showSiswaForm(data = null) {
+        const modal = document.getElementById('siswa-form-modal');
+        const title = document.getElementById('siswa-form-title');
+        const form = document.getElementById('siswa-form');
+        form.reset();
+
+        if (data) {
+            title.innerText = 'Ubah Data Siswa';
+            document.getElementById('siswa-id').value = data.siswa_id || '';
+            document.getElementById('siswa-nis').value = data.nis || '';
+            document.getElementById('siswa-nama').value = data.nama || '';
+            document.getElementById('siswa-jurusan').value = data.jurusan || '';
+            document.getElementById('siswa-kelas').value = data.kelas || '';
+            document.getElementById('siswa-no_hp').value = data.no_hp || '';
+            document.getElementById('siswa-nisn').value = data.nisn || '';
+            document.getElementById('siswa-jenis_kelamin').value = data.jenis_kelamin || '';
+            document.getElementById('siswa-tempat_lahir').value = data.tempat_lahir || '';
+            document.getElementById('siswa-tanggal_lahir').value = data.tanggal_lahir || '';
+            document.getElementById('siswa-alamat').value = data.alamat || '';
+            document.getElementById('siswa-email').value = data.email || '';
+            document.getElementById('siswa-tahun_ajaran').value = data.tahun_ajaran || '';
+            document.getElementById('siswa-status').value = data.status || '';
+            document.getElementById('siswa-foto').value = data.foto || '';
+            document.getElementById('siswa-user_id').value = data.user_id || '';
+        } else {
+            title.innerText = 'Tambah Siswa Baru';
+            document.getElementById('siswa-id').value = '';
+            document.getElementById('siswa-user_id').value = 'USER-' + Date.now();
+        }
+        modal.classList.remove('hidden');
+    }
+
+    function closeSiswaForm() {
+        document.getElementById('siswa-form-modal').classList.add('hidden');
+    }
+
+    function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, function (match) {
+            switch (match) {
+                case '&': return '&amp;';
+                case '<': return '&lt;';
+                case '>': return '&gt;';
+                case '"': return '&quot;';
+                case "'": return '&#39;';
+                default: return match;
+            }
+        });
+    }
+
+    function validateSiswaPayload(payload) {
+        if (!payload.nis.trim()) return 'NIS harus diisi.';
+        if (!payload.nama.trim()) return 'Nama lengkap harus diisi.';
+        if (!payload.jurusan.trim()) return 'Jurusan harus dipilih.';
+        if (!payload.kelas.trim()) return 'Kelas harus dipilih.';
+        if (!payload.no_hp.trim()) return 'No. HP harus diisi.';
+        if (!/^[+()0-9\s\-]{7,20}$/.test(payload.no_hp.trim())) return 'No. HP tidak valid.';
+        if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return 'Format email tidak valid.';
+        if (payload.tanggal_lahir && isNaN(Date.parse(payload.tanggal_lahir))) return 'Tanggal lahir tidak valid.';
+        return null;
+    }
+
+    document.getElementById('siswa-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const payload = {
+            siswa_id: document.getElementById('siswa-id').value,
+            nis: document.getElementById('siswa-nis').value.trim(),
+            nisn: document.getElementById('siswa-nisn')?.value.trim() || '',
+            nama: document.getElementById('siswa-nama').value.trim(),
+            jurusan: document.getElementById('siswa-jurusan').value,
+            kelas: document.getElementById('siswa-kelas').value,
+            no_hp: document.getElementById('siswa-no_hp').value.trim(),
+            jenis_kelamin: document.getElementById('siswa-jenis_kelamin')?.value || '',
+            tempat_lahir: document.getElementById('siswa-tempat_lahir')?.value || '',
+            tanggal_lahir: document.getElementById('siswa-tanggal_lahir')?.value || '',
+            alamat: document.getElementById('siswa-alamat')?.value || '',
+            email: document.getElementById('siswa-email')?.value || '',
+            tahun_ajaran: document.getElementById('siswa-tahun_ajaran')?.value || '',
+            status: document.getElementById('siswa-status')?.value || '',
+            foto: document.getElementById('siswa-foto')?.value || '',
+            user_id: document.getElementById('siswa-user_id').value || 'USER-' + Date.now()
+        };
+
+        const error = validateSiswaPayload(payload);
+        if (error) {
+            showNotification('warning', 'Validasi', error);
+            return;
+        }
+
+        const isEdit = Boolean(payload.siswa_id);
+        const action = isEdit ? MockDataService.update('Siswa', payload.siswa_id, payload) : MockDataService.insert('Siswa', payload);
+
+        action
+            .then((resp) => {
+                if (resp && resp.status === 'success') {
+                    showNotification('success', 'Berhasil', `Data siswa berhasil ${isEdit ? 'diperbarui' : 'ditambahkan'}.`);
+                    closeSiswaForm();
+                    loadSiswaData();
+                } else {
+                    showNotification('error', 'Gagal', resp.message || 'Tidak dapat menyimpan data.');
+                }
+            })
+            .catch((err) => showNotification('error', 'Error', err.message || err));
+    });
+
+    function applyFilters() {
+        const keyword = document.getElementById('search-siswa').value.trim().toLowerCase();
+        const jurusan = document.getElementById('filter-jurusan').value;
+        const kelas = document.getElementById('filter-kelas').value;
+        const status = document.getElementById('filter-status').value;
+
+        filteredRows = siswaRows.filter((row) => {
+            const matchKeyword = !keyword || [row.nis, row.nama].some((v) => String(v || '').toLowerCase().includes(keyword));
+            const matchJurusan = !jurusan || String(row.jurusan || '') === jurusan;
+            const matchKelas = !kelas || String(row.kelas || '') === kelas;
+            const matchStatus = !status || String(row.status || '').toLowerCase() === status.toLowerCase();
+            return matchKeyword && matchJurusan && matchKelas && matchStatus;
+        });
+        renderSiswaTable(filteredRows);
+    }
+
+    // Backwards compatibility
+    function filterSiswaTable() { applyFilters(); }
+
+    function triggerImportFile() {
+        const input = document.getElementById('siswa-import-file');
+        input.value = '';
+        input.click();
+    }
+
+    document.getElementById('siswa-import-file').addEventListener('change', function () {
+        const file = this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (event) {
+            const data = new Uint8Array(event.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+            importPreviewRows = rows.map((row, index) => ({
+                rowNumber: index + 2,
+                nis: String(row.NIS || row.nis || row.nisn || '').trim(),
+                nama: String(row.Nama || row.nama || row.nama_lengkap || '').trim(),
+                jurusan: String(row.Jurusan || row.jurusan || '').trim(),
+                kelas: String(row.Kelas || row.kelas || '').trim(),
+                no_hp: String(row['No HP'] || row.no_hp || row.nohp || '').trim(),
+                errors: []
+            }));
+            validateImportPreview();
+            openImportPreview();
+        };
+        reader.readAsArrayBuffer(file);
+    });
+
+    function validateImportPreview() {
+        importPreviewRows.forEach((row) => {
+            row.errors = [];
+            if (!row.nis) row.errors.push('NIS wajib diisi.');
+            if (!row.nama) row.errors.push('Nama wajib diisi.');
+            if (!row.jurusan) row.errors.push('Jurusan wajib diisi.');
+            if (!row.kelas) row.errors.push('Kelas wajib diisi.');
+            if (!row.no_hp) row.errors.push('No. HP wajib diisi.');
+            if (row.no_hp && !/^[+()0-9\s\-]{7,20}$/.test(row.no_hp)) row.errors.push('No. HP tidak valid.');
+            if (row.kelas && !['X', 'XI', 'XII'].includes(row.kelas.toUpperCase())) row.errors.push('Kelas harus X, XI atau XII.');
+        });
+    }
+
+    function openImportPreview() {
+        document.getElementById('siswa-import-preview-messages').innerHTML = '';
+        const tbody = document.getElementById('siswa-import-preview-body');
+        tbody.innerHTML = '';
+
+        importPreviewRows.forEach((row) => {
+            const rowEl = document.createElement('tr');
+            rowEl.className = 'border-b border-slate-200';
+            rowEl.innerHTML = `
+                <td class="px-4 py-3 border border-slate-200">${row.rowNumber}</td>
+                <td class="px-4 py-3 border border-slate-200">${escapeHtml(row.nis)}</td>
+                <td class="px-4 py-3 border border-slate-200">${escapeHtml(row.nama)}</td>
+                <td class="px-4 py-3 border border-slate-200">${escapeHtml(row.jurusan)}</td>
+                <td class="px-4 py-3 border border-slate-200">${escapeHtml(row.kelas)}</td>
+                <td class="px-4 py-3 border border-slate-200">${escapeHtml(row.no_hp)}</td>
+            `;
+            tbody.appendChild(rowEl);
+        });
+
+        const invalidCount = importPreviewRows.filter((row) => row.errors.length).length;
+        const messages = [];
+        if (invalidCount) {
+            messages.push(`<div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-700">${invalidCount} baris berisi kesalahan. Perbaiki file Excel dan ulangi impor.</div>`);
+        } else {
+            messages.push('<div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-700">Semua baris valid dan siap disimpan.</div>');
+        }
+
+        document.getElementById('siswa-import-preview-messages').innerHTML = messages.join('');
+        document.getElementById('siswa-import-preview-modal').classList.remove('hidden');
+    }
+
+    function closeImportPreview() {
+        document.getElementById('siswa-import-preview-modal').classList.add('hidden');
+    }
+
+    function saveImportedSiswa() {
+        const invalidRows = importPreviewRows.filter((row) => row.errors.length);
+        if (invalidRows.length) {
+            showNotification('warning', 'Tidak bisa simpan', 'Perbaiki baris yang bermasalah terlebih dahulu.');
+            return;
+        }
+
+        Promise.all(importPreviewRows.map((row) => {
+            return MockDataService.insert('Siswa', {
+                nis: row.nis,
+                nama: row.nama,
+                jurusan: row.jurusan,
+                kelas: row.kelas,
+                no_hp: row.no_hp,
+                // DUDI intentionally omitted; managed in Master Data Perusahaan
+                user_id: 'USER-' + Date.now() + '-' + Math.floor(Math.random() * 1000)
+            });
+        }))
+            .then(() => {
+                showNotification('success', 'Berhasil', 'Semua data siswa berhasil diimpor.');
+                closeImportPreview();
+                loadSiswaData();
+            })
+            .catch((err) => showNotification('error', 'Error', err.message || err));
+    }
+
+    function exportSiswaData() {
+        MockDataService.getAll('Siswa')
+            .then((resp) => {
+                const rows = resp.data?.rows || [];
+                const data = rows.map((row) => ({
+                    NIS: row.nis || '',
+                    Nama: row.nama || '',
+                    Jurusan: row.jurusan || '',
+                    Kelas: row.kelas || '',
+                    'No HP': row.no_hp || ''
+                }));
+
+                const worksheet = XLSX.utils.json_to_sheet(data);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'Siswa');
+                const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+                const blob = new Blob([wbout], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'master-data-siswa.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            })
+            .catch((err) => showNotification('error', 'Error', err.message || err));
+    }
+
+    function exportSiswaPDF() {
+        // basic PDF export using print; a proper PDF library can replace this
+        const rows = filteredRows.length ? filteredRows : siswaRows;
+        const tableHtml = rows.map((row, i) => `
+            <tr>
+                <td>${i+1}</td>
+                <td>${escapeHtml(row.nis||'')}</td>
+                <td>${escapeHtml(row.nama||'')}</td>
+                <td>${escapeHtml(row.kelas||'')}</td>
+                <td>${escapeHtml(row.jurusan||'')}</td>
+                <td>${escapeHtml(row.status||'')}</td>
+            </tr>
+        `).join('');
+        const newWindow = window.open('', '_blank');
+        newWindow.document.write(`<html><head><title>Daftar Siswa</title><style>body{font-family:sans-serif}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:8px;text-align:left}th{background:#f1f5f9}</style></head><body><h2>Daftar Siswa</h2><table><thead><tr><th>No</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Jurusan</th><th>Status</th></tr></thead><tbody>${tableHtml}</tbody></table></body></html>`);
+        newWindow.document.close();
+        newWindow.focus();
+        newWindow.print();
+    }
+
+    function downloadSiswaTemplate() {
+        const data = [{
+            NIS: '1001',
+            Nama: 'Nama Siswa',
+            Jurusan: 'RPL',
+            Kelas: 'XI',
+            'No HP': '081234567890'
+        }];
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Template');
+        const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+        const blob = new Blob([wbout], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'template-master-data-siswa.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function printSiswaTable() {
+        const newWindow = window.open('', '_blank');
+        const rows = filteredRows.length ? filteredRows : siswaRows;
+        const tableHtml = rows.map((row) => `
+            <tr>
+                <td>${escapeHtml(row.nis || '')}</td>
+                <td>${escapeHtml(row.nama || '')}</td>
+                <td>${escapeHtml(row.jurusan || '')}</td>
+                <td>${escapeHtml(row.kelas || '')}</td>
+                <td>${escapeHtml(row.no_hp || '')}</td>
+                <td>${escapeHtml(row.status || '')}</td>
+            </tr>
+        `).join('');
+        newWindow.document.write(`
+            <html><head><title>Daftar Siswa</title><style>body{font-family:sans-serif;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #ccc;padding:8px;text-align:left;}th{background:#f1f5f9;}</style></head><body><h2>Daftar Siswa</h2><table><thead><tr><th>NIS</th><th>Nama</th><th>Jurusan</th><th>Kelas</th><th>No. HP</th><th>DUDI</th></tr></thead><tbody>${tableHtml}</tbody></table></body></html>
+        `);
+        newWindow.document.close();
+        newWindow.focus();
+        newWindow.print();
+    }
+
+    window.showSiswaForm = showSiswaForm;
+    window.closeSiswaForm = closeSiswaForm;
+    window.filterSiswaTable = filterSiswaTable;
+    window.triggerImportFile = triggerImportFile;
+    window.saveImportedSiswa = saveImportedSiswa;
+    window.closeImportPreview = closeImportPreview;
+    window.exportSiswaData = exportSiswaData;
+    window.downloadSiswaTemplate = downloadSiswaTemplate;
+    window.printSiswaTable = printSiswaTable;
+    window.applyFilters = applyFilters;
+
+    function populateFilters() {
+        const jurusanSet = new Set();
+        siswaRows.forEach((r) => { if (r.jurusan) jurusanSet.add(r.jurusan); });
+        const sel = document.getElementById('filter-jurusan');
+        if (!sel) return;
+        // remove existing options except first
+        while (sel.options.length > 1) sel.remove(1);
+        Array.from(jurusanSet).sort().forEach((j) => {
+            const opt = document.createElement('option'); opt.value = j; opt.text = j; sel.appendChild(opt);
+        });
+    }
+
+    function viewSiswaDetailById(id) {
+        const row = siswaRows.find((s) => String(s.siswa_id) === String(id));
+        if (!row) return showNotification('warning', 'Tidak ditemukan', 'Data siswa tidak ditemukan.');
+        const content = `
+            <div class="p-4">
+                <h4 class="font-bold mb-2">Detail Siswa</h4>
+                <div class="text-sm text-slate-700"><strong>NIS:</strong> ${escapeHtml(row.nis||'-')}</div>
+                <div class="text-sm text-slate-700"><strong>Nama:</strong> ${escapeHtml(row.nama||'-')}</div>
+                <div class="text-sm text-slate-700"><strong>Jurusan:</strong> ${escapeHtml(row.jurusan||'-')}</div>
+                <div class="text-sm text-slate-700"><strong>Kelas:</strong> ${escapeHtml(row.kelas||'-')}</div>
+                <div class="text-sm text-slate-700"><strong>No. HP:</strong> ${escapeHtml(row.no_hp||'-')}</div>
+                <div class="text-sm text-slate-700"><strong>Status:</strong> ${escapeHtml(row.status||'-')}</div>
+            </div>`;
+        Swal.fire({ title: 'Detail Siswa', html: content, width: 600 });
+    }
+
+    window.applyFilters = applyFilters;
+    window.populateFilters = populateFilters;
+    window.viewSiswaDetailById = viewSiswaDetailById;
+
+    loadSiswaData();
+})();
+</script>

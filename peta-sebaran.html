@@ -1,0 +1,72 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Peta Sebaran Lokasi</h2>
+            <p class="text-sm text-slate-500 mt-1">Lihat persebaran lokasi siswa dan mitra industri dalam satu visual yang mudah dipantau.</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50">
+            <h3 class="font-bold text-slate-800">Peta Lokasi Siswa & DUDI</h3>
+        </div>
+        <div class="p-6">
+            <div class="bg-slate-100 rounded-xl h-96 flex items-center justify-center relative overflow-hidden">
+                <div class="absolute inset-0 opacity-20">
+                    <img src="https://maps.googleapis.com/maps/api/staticmap?center=Indonesia&zoom=5&size=800x400&key=AIzaSyD" alt="Peta Indonesia" class="w-full h-full object-cover">
+                </div>
+                <div class="relative z-10 text-center">
+                    <i class="fa-solid fa-map-location-dot text-6xl text-primary mb-4"></i>
+                    <p class="text-lg font-bold text-slate-700">Peta Interaktif</p>
+                    <p class="text-sm text-slate-500 mt-2">Fitur peta akan segera tersedia dengan integrasi Google Maps API.</p>
+                    <div class="mt-4 grid grid-cols-2 gap-4 max-w-sm mx-auto">
+                        <div class="bg-white p-3 rounded-lg shadow-sm">
+                            <p class="text-xs text-slate-500">Total DUDI</p>
+                            <p class="text-xl font-bold text-primary">25</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-lg shadow-sm">
+                            <p class="text-xs text-slate-500">Siswa Ditempatkan</p>
+                            <p class="text-xl font-bold text-emerald-600">108</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50">
+            <h3 class="font-bold text-slate-800">Daftar Lokasi DUDI</h3>
+        </div>
+        <div id="peta-dudi-table-container">
+            <!-- Table will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+function loadPetaDudiData() {
+    // TODO: Implementasi fetch data dari Google Spreadsheet
+    const sampleData = [
+        { dudi_id: 'DUDI-001', nama: 'PT. Telkom Akses', alamat: 'Jl. Veteran No. 1, Surakarta', siswa: '20', jurusan: 'RPL, TKJ' },
+        { dudi_id: 'DUDI-002', nama: 'PT. Lintasarta', alamat: 'Jl. Gatot Subroto No. 10, Jakarta', siswa: '15', jurusan: 'RPL' },
+        { dudi_id: 'DUDI-003', nama: 'PT. Indosat', alamat: 'Jl. KH. Ahmad Dahlan No. 1, Bandung', siswa: '12', jurusan: 'TKJ' }
+    ];
+    
+    const columns = [
+        { label: 'Nama Perusahaan', field: 'nama' },
+        { label: 'Alamat', field: 'alamat' },
+        { label: 'Jumlah Siswa', field: 'siswa' },
+        { label: 'Jurusan', field: 'jurusan' }
+    ];
+    
+    document.getElementById('peta-dudi-table-container').innerHTML = generateTable({
+        columns: columns,
+        data: sampleData,
+        showActions: false
+    });
+}
+
+// Load data on page load
+loadPetaDudiData();
+</script>

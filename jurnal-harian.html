@@ -1,0 +1,67 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Isi Jurnal Harian</h2>
+            <p class="text-sm text-slate-500 mt-1">Isi jurnal harian dan unggah dokumentasi kegiatan secara langsung dari dashboard.</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50">
+            <h3 class="font-bold text-slate-800">Form Jurnal Harian</h3>
+        </div>
+        <form id="jurnal-form" class="p-6 space-y-4">
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal</label>
+                <input type="date" id="jurnal-tanggal" name="tanggal" readonly class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-slate-50" value="">
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Rencana Kegiatan Hari Ini <span class="text-danger">*</span></label>
+                <textarea id="jurnal-rencana" name="rencana_kegiatan" required rows="3" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 resize-none" placeholder="Tuliskan rencana kerja hari ini..."></textarea>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Realisasi & Kendala Pekerjaan <span class="text-danger">*</span></label>
+                <textarea id="jurnal-realisasi" name="realisasi" required rows="4" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 resize-none" placeholder="Jelaskan apa yang sudah dikerjakan dan masalah yang dihadapi..."></textarea>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Dokumentasi (Foto Kegiatan) <span class="text-danger">*</span></label>
+                <div class="relative border-2 border-dashed border-slate-300 rounded-xl p-6 text-center hover:bg-slate-50 hover:border-primary/50 cursor-pointer transition-all group">
+                    <input type="file" id="jurnal-foto" name="foto_url" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" required>
+                    <div class="relative z-0 pointer-events-none">
+                        <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-50 group-hover:text-primary transition-colors text-slate-400">
+                            <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">Klik atau seret foto ke sini</p>
+                        <p class="text-xs text-slate-500 mt-1">Maksimal ukuran file 2MB (JPG/PNG)</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-3 pt-4 border-t border-slate-200 mt-6">
+                <button type="submit" class="px-6 py-2.5 bg-indigo-600 text-white rounded-lg font-semibold text-sm hover:bg-indigo-700 transition shadow-md"><i class="fa-solid fa-paper-plane mr-2"></i> Kirim Jurnal Harian</button>
+                <button type="button" onclick="resetJurnalForm()" class="px-6 py-2.5 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-200 transition"><i class="fa-solid fa-times mr-2"></i> Batal</button>
+                <button type="button" onclick="handleBack()" class="px-6 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-50 transition"><i class="fa-solid fa-arrow-left mr-2"></i> Kembali</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function resetJurnalForm() {
+    document.getElementById('jurnal-form').reset();
+}
+
+// Set today's date
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('jurnal-tanggal').value = today;
+});
+
+document.getElementById('jurnal-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (validateForm('jurnal-form')) {
+        const formData = getFormData('jurnal-form');
+        showNotification('success', 'Berhasil', 'Jurnal harian berhasil dikirim. Menunggu verifikasi dari Pembimbing.');
+        resetJurnalForm();
+    }
+});
+</script>

@@ -1,0 +1,144 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Validasi Jurnal Siswa</h2>
+            <p class="text-sm text-slate-500 mt-1">Validasi jurnal siswa yang dikirimkan sebelum disetujui dan dilanjutkan ke tahap berikutnya.</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50 flex justify-between items-center">
+            <h3 class="font-bold text-slate-800">Daftar Jurnal Menunggu Validasi</h3>
+            <div class="relative">
+                <input type="text" id="search-jurnal-guru" placeholder="Cari jurnal..." class="pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-primary" onkeyup="searchJurnalGuruTable()">
+                <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            </div>
+        </div>
+        <div id="jurnal-guru-table-container">
+            <!-- Table will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<!-- Form Modal Template -->
+<div id="jurnal-form-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b flex justify-between items-center">
+            <h3 class="text-lg font-bold text-slate-800">Detail Jurnal Siswa</h3>
+            <button onclick="closeJurnalForm()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-times text-xl"></i></button>
+        </div>
+        <div class="p-6 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Nama Siswa</label>
+                    <input type="text" id="jurnal-nama" readonly class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-slate-50" value="">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal</label>
+                    <input type="text" id="jurnal-tanggal" readonly class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-slate-50" value="">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Rencana Kegiatan</label>
+                <textarea id="jurnal-rencana" readonly rows="3" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-slate-50 resize-none"></textarea>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Realisasi & Kendala</label>
+                <textarea id="jurnal-realisasi" readonly rows="4" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-slate-50 resize-none"></textarea>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Catatan Revisi (Opsional)</label>
+                <textarea id="jurnal-catatan" rows="3" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 resize-none" placeholder="Berikan catatan revisi jika diperlukan..."></textarea>
+            </div>
+            <div class="flex gap-3 pt-4 border-t border-slate-200 mt-6">
+                <button type="button" onclick="validateJurnal('setuju')" class="px-6 py-2.5 bg-emerald-600 text-white rounded-lg font-semibold text-sm hover:bg-emerald-700 transition shadow-md"><i class="fa-solid fa-check-double mr-2"></i> Validasi & Setujui</button>
+                <button type="button" onclick="validateJurnal('revisi')" class="px-6 py-2.5 bg-amber-500 text-white rounded-lg font-semibold text-sm hover:bg-amber-600 transition shadow-md"><i class="fa-solid fa-pen mr-2"></i> Minta Revisi</button>
+                <button type="button" onclick="closeJurnalForm()" class="px-6 py-2.5 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-200 transition"><i class="fa-solid fa-times mr-2"></i> Batal</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function loadJurnalGuruData() {
+    // TODO: Implementasi fetch data dari Google Spreadsheet
+    const sampleData = [
+        { jurnal_id: 'JRN-001', nama_siswa: 'Ahmad Budi', tanggal: '2026-07-01', rencana: 'Menginstall OS di komputer', realisasi: 'Berhasil menginstall Windows 10 di 5 komputer', status: 'Menunggu' },
+        { jurnal_id: 'JRN-002', nama_siswa: 'Siti Aminah', tanggal: '2026-07-01', rencana: 'Membuat laporan jaringan', realisasi: 'Sedang proses pembuatan laporan', status: 'Menunggu' }
+    ];
+    
+    const columns = [
+        { label: 'Nama Siswa', field: 'nama_siswa' },
+        { label: 'Tanggal', field: 'tanggal' },
+        { label: 'Rencana', field: 'rencana' },
+        { label: 'Status', field: 'status' }
+    ];
+    
+    document.getElementById('jurnal-guru-table-container').innerHTML = `
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 border-b">
+                    <tr>
+                        ${columns.map(col => `<th class="px-6 py-4 font-semibold">${col.label}</th>`).join('')}
+                        <th class="px-6 py-4 font-semibold text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    ${sampleData.map((row, index) => `
+                        <tr class="hover:bg-slate-50/50 transition-colors">
+                            ${columns.map(col => `<td class="px-6 py-4">${row[col.field] || '-'}</td>`).join('')}
+                            <td class="px-6 py-4 text-center">
+                                <button onclick="showJurnalDetail(${index})" class="px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-blue-700 transition text-xs font-semibold mr-2"><i class="fa-solid fa-eye mr-1"></i> Lihat</button>
+                                <button onclick="validateJurnalAction('${row.jurnal_id}')" class="px-3 py-1.5 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition text-xs font-semibold"><i class="fa-solid fa-check mr-1"></i> Validasi</button>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+function showJurnalDetail(index) {
+    // TODO: Implementasi detail jurnal
+    document.getElementById('jurnal-form-modal').classList.remove('hidden');
+}
+
+function closeJurnalForm() {
+    document.getElementById('jurnal-form-modal').classList.add('hidden');
+}
+
+function validateJurnalAction(jurnalId) {
+    Swal.fire({
+        title: 'Validasi Jurnal?',
+        text: 'Jurnal siswa akan divalidasi sebagai bukti kegiatan magang.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#16a34a',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Ya, Validasi!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            showNotification('success', 'Berhasil', 'Jurnal siswa berhasil divalidasi.');
+            loadJurnalGuruData();
+        }
+    });
+}
+
+function validateJurnal(action) {
+    if (action === 'setuju') {
+        showNotification('success', 'Berhasil', 'Jurnal siswa berhasil divalidasi.');
+    } else {
+        showNotification('success', 'Revisi Terkirim', 'Catatan revisi telah dikirim ke siswa.');
+    }
+    closeJurnalForm();
+    loadJurnalGuruData();
+}
+
+function searchJurnalGuruTable() {
+    // TODO: Implementasi pencarian
+}
+
+// Load data on page load
+loadJurnalGuruData();
+</script>

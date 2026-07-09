@@ -1,0 +1,147 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Jadwal Monitoring</h2>
+            <p class="text-sm text-slate-500 mt-1">Atur dan pantau jadwal kunjungan pembimbing ke lokasi siswa.</p>
+        </div>
+        <button onclick="showJadwalForm()" class="px-4 py-2.5 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition shadow-md"><i class="fa-solid fa-plus mr-2"></i> Tambah Jadwal</button>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50">
+            <h3 class="font-bold text-slate-800">Daftar Jadwal Monitoring</h3>
+        </div>
+        <div id="jadwal-table-container">
+            <!-- Table will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<!-- Form Modal Template -->
+<div id="jadwal-form-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b flex justify-between items-center">
+            <h3 class="text-lg font-bold text-slate-800" id="jadwal-form-title">Tambah Jadwal Monitoring</h3>
+            <button onclick="closeJadwalForm()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-times text-xl"></i></button>
+        </div>
+        <form id="jadwal-form" class="p-6 space-y-4">
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Nama Siswa <span class="text-danger">*</span></label>
+                <select id="jadwal-siswa" name="siswa_id" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                    <option value="">-- Pilih Siswa --</option>
+                    <option value="SIS-001">Ahmad Budi - PT. Telkom Akses</option>
+                    <option value="SIS-002">Siti Aminah - PT. Lintasarta</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal <span class="text-danger">*</span></label>
+                    <input type="date" id="jadwal-tanggal" name="tanggal" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Waktu <span class="text-danger">*</span></label>
+                    <input type="time" id="jadwal-waktu" name="waktu" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10">
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Lokasi DUDI</label>
+                <input type="text" id="jadwal-lokasi" readonly class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm bg-slate-50" value="PT. Telkom Akses - Jl. Veteran No. 1, Surakarta">
+            </div>
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-2">Catatan Monitoring</label>
+                <textarea id="jadwal-catatan" name="catatan" rows="3" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 resize-none" placeholder="Tuliskan catatan untuk monitoring..."></textarea>
+            </div>
+            <input type="hidden" id="jadwal-id" name="jadwal_id">
+            <div class="flex gap-3 pt-4 border-t border-slate-200 mt-6">
+                <button type="submit" class="px-6 py-2.5 bg-primary text-white rounded-lg font-semibold text-sm hover:bg-blue-700 transition shadow-md"><i class="fa-solid fa-save mr-2"></i> Simpan</button>
+                <button type="button" onclick="closeJadwalForm()" class="px-6 py-2.5 bg-slate-100 text-slate-700 rounded-lg font-semibold text-sm hover:bg-slate-200 transition"><i class="fa-solid fa-times mr-2"></i> Batal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function showJadwalForm(data = null) {
+    const modal = document.getElementById('jadwal-form-modal');
+    const form = document.getElementById('jadwal-form');
+    const title = document.getElementById('jadwal-form-title');
+    
+    if (data) {
+        title.innerText = 'Ubah Jadwal Monitoring';
+        document.getElementById('jadwal-id').value = data.jadwal_id || '';
+        document.getElementById('jadwal-siswa').value = data.siswa_id || '';
+        document.getElementById('jadwal-tanggal').value = data.tanggal || '';
+        document.getElementById('jadwal-waktu').value = data.waktu || '';
+        document.getElementById('jadwal-catatan').value = data.catatan || '';
+    } else {
+        title.innerText = 'Tambah Jadwal Monitoring';
+        form.reset();
+        document.getElementById('jadwal-id').value = '';
+    }
+    
+    modal.classList.remove('hidden');
+}
+
+function closeJadwalForm() {
+    document.getElementById('jadwal-form-modal').classList.add('hidden');
+}
+
+function loadJadwalData() {
+    // TODO: Implementasi fetch data dari Google Spreadsheet
+    const sampleData = [
+        { jadwal_id: 'JDW-001', nama_siswa: 'Ahmad Budi', dudi: 'PT. Telkom Akses', tanggal: '2026-07-15', waktu: '10:00', status: 'Terjadwal' },
+        { jadwal_id: 'JDW-002', nama_siswa: 'Siti Aminah', dudi: 'PT. Lintasarta', tanggal: '2026-07-16', waktu: '14:00', status: 'Selesai' }
+    ];
+    
+    const columns = [
+        { label: 'Nama Siswa', field: 'nama_siswa' },
+        { label: 'Lokasi DUDI', field: 'dudi' },
+        { label: 'Tanggal', field: 'tanggal' },
+        { label: 'Waktu', field: 'waktu' },
+        { label: 'Status', field: 'status' }
+    ];
+    
+    document.getElementById('jadwal-table-container').innerHTML = generateTable({
+        columns: columns,
+        data: sampleData,
+        onEdit: 'editJadwal',
+        onDelete: 'deleteJadwal',
+        showActions: true
+    });
+}
+
+function editJadwal(index) {
+    // TODO: Implementasi edit data
+    showNotification('info', 'Edit Jadwal', 'Fitur edit akan segera tersedia.');
+}
+
+function deleteJadwal(index) {
+    Swal.fire({
+        title: 'Hapus Jadwal?',
+        text: 'Jadwal monitoring yang dihapus tidak dapat dikembalikan!',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Ya, Hapus!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            showNotification('success', 'Berhasil', 'Jadwal monitoring berhasil dihapus.');
+            loadJadwalData();
+        }
+    });
+}
+
+document.getElementById('jadwal-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (validateForm('jadwal-form')) {
+        const formData = getFormData('jadwal-form');
+        showNotification('success', 'Berhasil', 'Jadwal monitoring berhasil disimpan.');
+        closeJadwalForm();
+        loadJadwalData();
+    }
+});
+
+// Load data on page load
+loadJadwalData();
+</script>

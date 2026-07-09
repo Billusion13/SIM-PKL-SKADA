@@ -1,0 +1,98 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Approval Penempatan</h2>
+            <p class="text-sm text-slate-500 mt-1">Tinjau dan proses persetujuan penempatan siswa ke lokasi industri yang diajukan.</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50">
+            <h3 class="font-bold text-slate-800">Daftar Pengajuan Penempatan</h3>
+        </div>
+        <div id="penempatan-table-container">
+            <!-- Table will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<script>
+function loadPenempatanData() {
+    // TODO: Implementasi fetch data dari Google Spreadsheet
+    const sampleData = [
+        { penempatan_id: 'PEN-001', nama_siswa: 'Ahmad Budi', nis: '12345', dudi: 'PT. Telkom Akses', status: 'Menunggu', tanggal_mulai: '2026-01-01', tanggal_selesai: '2026-06-30' },
+        { penempatan_id: 'PEN-002', nama_siswa: 'Siti Aminah', nis: '12346', dudi: 'PT. Lintasarta', status: 'Menunggu', tanggal_mulai: '2026-01-01', tanggal_selesai: '2026-06-30' }
+    ];
+    
+    const columns = [
+        { label: 'Nama Siswa', field: 'nama_siswa' },
+        { label: 'NIS', field: 'nis' },
+        { label: 'Lokasi DUDI', field: 'dudi' },
+        { label: 'Periode Mulai', field: 'tanggal_mulai' },
+        { label: 'Periode Selesai', field: 'tanggal_selesai' },
+        { label: 'Status', field: 'status' }
+    ];
+    
+    document.getElementById('penempatan-table-container').innerHTML = `
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 border-b">
+                    <tr>
+                        ${columns.map(col => `<th class="px-6 py-4 font-semibold">${col.label}</th>`).join('')}
+                        <th class="px-6 py-4 font-semibold text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    ${sampleData.map((row, index) => `
+                        <tr class="hover:bg-slate-50/50 transition-colors">
+                            ${columns.map(col => `<td class="px-6 py-4">${row[col.field] || '-'}</td>`).join('')}
+                            <td class="px-6 py-4 text-center">
+                                <button onclick="approvePenempatan('${row.penempatan_id}')" class="px-3 py-1.5 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition text-xs font-semibold mr-2"><i class="fa-solid fa-check mr-1"></i> Setujui</button>
+                                <button onclick="rejectPenempatan('${row.penempatan_id}')" class="px-3 py-1.5 bg-red-50 text-danger rounded-lg border border-red-100 hover:bg-red-100 transition text-xs font-semibold"><i class="fa-solid fa-times mr-1"></i> Tolak</button>
+                            </td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+function approvePenempatan(penempatanId) {
+    Swal.fire({
+        title: 'Setujui Penempatan?',
+        text: 'Siswa akan ditempatkan di industri yang dipilih.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#16a34a',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Ya, Setujui!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            showNotification('success', 'Berhasil', 'Penempatan siswa berhasil disetujui.');
+            loadPenempatanData();
+        }
+    });
+}
+
+function rejectPenempatan(penempatanId) {
+    Swal.fire({
+        title: 'Tolak Penempatan?',
+        input: 'textarea',
+        inputLabel: 'Alasan penolakan',
+        inputPlaceholder: 'Masukkan alasan penolakan...',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Ya, Tolak!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            showNotification('success', 'Berhasil', 'Penempatan siswa berhasil ditolak.');
+            loadPenempatanData();
+        }
+    });
+}
+
+// Load data on page load
+loadPenempatanData();
+</script>

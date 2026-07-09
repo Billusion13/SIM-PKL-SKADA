@@ -1,0 +1,105 @@
+<div class="fade-in space-y-6">
+    <div class="flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Rekapitulasi (Excel)</h2>
+            <p class="text-sm text-slate-500 mt-1">Ekspor ringkasan data ke format Excel untuk kebutuhan pelaporan sekolah.</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-primary text-xl"><i class="fa-solid fa-users"></i></div>
+                <div>
+                    <p class="text-sm font-semibold text-slate-500">Total Siswa</p>
+                    <h3 class="text-2xl font-black text-slate-800">120</h3>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 text-xl"><i class="fa-solid fa-building"></i></div>
+                <div>
+                    <p class="text-sm font-semibold text-slate-500">Total DUDI</p>
+                    <h3 class="text-2xl font-black text-slate-800">25</h3>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 text-xl"><i class="fa-solid fa-file-excel"></i></div>
+                <div>
+                    <p class="text-sm font-semibold text-slate-500">Laporan Tersedia</p>
+                    <h3 class="text-2xl font-black text-slate-800">5</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50">
+            <h3 class="font-bold text-slate-800">Daftar Laporan Excel</h3>
+        </div>
+        <div class="p-6">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-4 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600"><i class="fa-solid fa-file-excel text-xl"></i></div>
+                        <div>
+                            <p class="font-bold text-slate-800">Rekap Data Siswa</p>
+                            <p class="text-xs text-slate-500">Export semua data siswa beserta status penempatan</p>
+                        </div>
+                    </div>
+                    <button onclick="downloadExcel('siswa')" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition"><i class="fa-solid fa-download mr-2"></i> Unduh</button>
+                </div>
+                <div class="flex items-center justify-between p-4 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-primary"><i class="fa-solid fa-file-excel text-xl"></i></div>
+                        <div>
+                            <p class="font-bold text-slate-800">Rekap Data DUDI</p>
+                            <p class="text-xs text-slate-500">Export semua data mitra industri</p>
+                        </div>
+                    </div>
+                    <button onclick="downloadExcel('dudi')" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition"><i class="fa-solid fa-download mr-2"></i> Unduh</button>
+                </div>
+                <div class="flex items-center justify-between p-4 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600"><i class="fa-solid fa-file-excel text-xl"></i></div>
+                        <div>
+                            <p class="font-bold text-slate-800">Rekap Kehadiran</p>
+                            <p class="text-xs text-slate-500">Export data kehadiran siswa selama magang</p>
+                        </div>
+                    </div>
+                    <button onclick="downloadExcel('kehadiran')" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition"><i class="fa-solid fa-download mr-2"></i> Unduh</button>
+                </div>
+                <div class="flex items-center justify-between p-4 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600"><i class="fa-solid fa-file-excel text-xl"></i></div>
+                        <div>
+                            <p class="font-bold text-slate-800">Rekap Jurnal</p>
+                            <p class="text-xs text-slate-500">Export semua data jurnal siswa</p>
+                        </div>
+                    </div>
+                    <button onclick="downloadExcel('jurnal')" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition"><i class="fa-solid fa-download mr-2"></i> Unduh</button>
+                </div>
+                <div class="flex items-center justify-between p-4 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600"><i class="fa-solid fa-file-excel text-xl"></i></div>
+                        <div>
+                            <p class="font-bold text-slate-800">Rekap Nilai</p>
+                            <p class="text-xs text-slate-500">Export semua data nilai siswa</p>
+                        </div>
+                    </div>
+                    <button onclick="downloadExcel('nilai')" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition"><i class="fa-solid fa-download mr-2"></i> Unduh</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadExcel(type) {
+    // TODO: Implementasi export ke Excel via Google Apps Script
+    showNotification('info', 'Export Excel', `Mengunduh laporan ${type}...`);
+}
+</script>
